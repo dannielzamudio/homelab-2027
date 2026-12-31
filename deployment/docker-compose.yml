@@ -1,0 +1,50 @@
+# Equivalent Docker Compose configuration for the two containers on drinkbettercoffee.
+# This file was written after the build. The containers were originally created with
+# the docker run commands in deployment/04-gpu-docker-ollama.md; this Compose file has not
+# been used to deploy them.
+#
+# Do not start this alongside the existing containers: the container names and ports
+# are the same.
+#
+# Usage on a fresh setup, after installing Docker and the NVIDIA Container Toolkit:
+#   docker compose -f deployment/docker-compose.yml up -d
+#   docker exec -it ollama ollama pull llama3.1:8b
+
+name: drinkbettercoffee
+
+services:
+  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    restart: always
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: always
+    ports:
+      - "3000:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    volumes:
+      - open-webui:/app/backend/data
+
+volumes:
+  # Use the same volume names as the original docker run commands.
+  ollama:
+    name: ollama
+  open-webui:
+    name: open-webui

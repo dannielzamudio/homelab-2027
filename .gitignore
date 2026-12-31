@@ -1,0 +1,29 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editors
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+secrets/
+*.secret
+
+# Installer images and local data
+*.iso
+*.db
+*.sqlite
+*.sqlite3
+backups/
+logs/
+*.log
